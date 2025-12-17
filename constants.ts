@@ -1,0 +1,134 @@
+
+export type PlayerId = 'P1' | 'P2';
+export type SquareValue = PlayerId | null;
+
+export interface WinResult {
+  winner: PlayerId;
+  line: number[];
+}
+
+export interface ThemeProfile {
+  name: string;
+  iconUrl: string;
+  colorClass: string;
+  borderColorClass: string;
+  shadowColorClass: string;
+}
+
+export interface GameTheme {
+  id: string;
+  label: string;
+  p1: ThemeProfile;
+  p2: ThemeProfile;
+}
+
+// Switching to Icons8 3D Fluency for maximum reliability and stability
+const BASE_URL = 'https://img.icons8.com/3d-fluency/188';
+
+// REVISED: Larger ViewBox (128x128) to prevent ANY clipping of shadows or strokes
+// X Icon: Red Gradient with Soft Shadow
+const CLASSIC_X_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='gradX' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb7185'/%3E%3Cstop offset='1' stop-color='%23e11d48'/%3E%3C/linearGradient%3E%3Cfilter id='shadowX' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeDropShadow dx='3' dy='5' stdDeviation='3' flood-opacity='0.3'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M38 38 L90 90 M90 38 L38 90' stroke='url(%23gradX)' stroke-width='22' stroke-linecap='round' filter='url(%23shadowX)' /%3E%3C/svg%3E";
+
+// REVISED: Smaller Radius relative to ViewBox (r=34 in 128 box) ensuring the O is perfectly contained
+// O Icon: Cyan Gradient with Soft Shadow
+const CLASSIC_O_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='gradO' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3Cfilter id='shadowO' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeDropShadow dx='3' dy='5' stdDeviation='3' flood-opacity='0.3'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='64' cy='64' r='34' stroke='url(%23gradO)' stroke-width='20' fill='none' filter='url(%23shadowO)' /%3E%3C/svg%3E";
+
+export const THEMES: Record<string, GameTheme> = {
+  TECH: {
+    id: 'tech',
+    label: 'Tech Rivals',
+    p1: {
+      name: 'Team Apple',
+      iconUrl: `${BASE_URL}/mac-os.png`,
+      colorClass: 'text-gray-300',
+      borderColorClass: 'border-gray-400',
+      shadowColorClass: 'shadow-gray-400/30'
+    },
+    p2: {
+      name: 'Team Android',
+      iconUrl: `${BASE_URL}/android-os.png`,
+      colorClass: 'text-green-400',
+      borderColorClass: 'border-green-500',
+      shadowColorClass: 'shadow-green-500/30'
+    }
+  },
+  CLASSIC: {
+    id: 'classic',
+    label: 'Classic 3D',
+    p1: {
+      name: 'Cross (X)',
+      iconUrl: CLASSIC_X_SVG,
+      colorClass: 'text-rose-500',
+      borderColorClass: 'border-rose-500',
+      shadowColorClass: 'shadow-rose-500/30'
+    },
+    p2: {
+      name: 'Circle (O)',
+      iconUrl: CLASSIC_O_SVG,
+      colorClass: 'text-cyan-400',
+      borderColorClass: 'border-cyan-500',
+      shadowColorClass: 'shadow-cyan-500/30'
+    }
+  },
+  DESIGN: {
+    id: 'design',
+    label: 'Creatives',
+    p1: {
+      name: 'Palette',
+      iconUrl: `${BASE_URL}/paint-palette.png`,
+      colorClass: 'text-pink-400',
+      borderColorClass: 'border-pink-500',
+      shadowColorClass: 'shadow-pink-500/30'
+    },
+    p2: {
+      name: 'Pencil',
+      iconUrl: `${BASE_URL}/pencil.png`,
+      colorClass: 'text-yellow-400',
+      borderColorClass: 'border-yellow-500',
+      shadowColorClass: 'shadow-yellow-500/30'
+    }
+  },
+  VIDEO: {
+    id: 'video',
+    label: 'Filmmakers',
+    p1: {
+      name: 'Camera',
+      iconUrl: `${BASE_URL}/cinema-camera.png`,
+      colorClass: 'text-indigo-400',
+      borderColorClass: 'border-indigo-500',
+      shadowColorClass: 'shadow-indigo-500/30'
+    },
+    p2: {
+      name: 'Clapper',
+      iconUrl: `${BASE_URL}/clapperboard.png`,
+      colorClass: 'text-fuchsia-400',
+      borderColorClass: 'border-fuchsia-500',
+      shadowColorClass: 'shadow-fuchsia-500/30'
+    }
+  },
+  THREED: {
+    id: '3d',
+    label: 'Shapes',
+    p1: {
+      name: 'Gem',
+      iconUrl: `${BASE_URL}/diamond.png`,
+      colorClass: 'text-cyan-300',
+      borderColorClass: 'border-cyan-400',
+      shadowColorClass: 'shadow-cyan-400/30'
+    },
+    p2: {
+      name: 'Fire',
+      iconUrl: `${BASE_URL}/fire-element.png`,
+      colorClass: 'text-orange-500',
+      borderColorClass: 'border-orange-500',
+      shadowColorClass: 'shadow-orange-500/30'
+    }
+  }
+};
+
+export const SOUNDS = {
+  MOVE: 'https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3',
+  WIN: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3',
+  DRAW: 'https://assets.mixkit.co/sfx/preview/mixkit-negative-answer-lose-2032.mp3',
+  CLICK: 'https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3',
+};
