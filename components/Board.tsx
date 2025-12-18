@@ -22,8 +22,6 @@ export const Board: React.FC<BoardProps> = ({
   expiringIndex,
   activePlayer 
 }) => {
-  const activeProfile = activePlayer === 'P1' ? theme.p1 : theme.p2;
-  
   const renderSquare = (i: number) => {
     const isWinningSquare = winResult?.line.includes(i) ?? false;
     const disabled = squares[i] !== null || winResult !== null;
@@ -43,15 +41,15 @@ export const Board: React.FC<BoardProps> = ({
     );
   };
 
-  // Increased glow intensity (higher opacity and spread)
+  // Higher visibility glow for the active player
   const glowClass = activePlayer === 'P1' 
-    ? 'shadow-[0_0_50px_-5px_rgba(244,63,94,0.5)] border-rose-500/30' 
-    : 'shadow-[0_0_50px_-5px_rgba(34,211,238,0.5)] border-cyan-500/30';
+    ? 'shadow-[0_0_60px_-10px_rgba(244,63,94,0.6)] border-rose-500/40 bg-rose-500/[0.03]' 
+    : 'shadow-[0_0_60px_-10px_rgba(34,211,238,0.6)] border-cyan-500/40 bg-cyan-500/[0.03]';
 
   return (
     <div className="w-full max-w-[90vw] md:max-w-[480px] mx-auto transition-all duration-700">
       <div 
-        className={`grid gap-2 bg-white/40 dark:bg-slate-900/60 p-3 md:p-4 rounded-[2rem] border backdrop-blur-md transition-all duration-500 ease-in-out ${glowClass}`}
+        className={`grid gap-2 p-3 md:p-4 rounded-[2rem] border backdrop-blur-md transition-all duration-500 ease-in-out ${glowClass}`}
         style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }}
       >
         {squares.map((_, i) => renderSquare(i))}

@@ -4,6 +4,7 @@ import { Board } from './components/Board.tsx';
 import SplashCursor from './components/SplashCursor.tsx';
 import GameResultModal from './components/GameResultModal.tsx';
 import { AboutModal } from './components/AboutModal.tsx';
+import { SplashStart } from './components/SplashStart.tsx';
 import type { PlayerId, SquareValue, WinResult } from './constants.ts';
 import { THEMES, SOUNDS } from './constants.ts';
 import { calculateWinner, checkDraw, getComputerMove } from './utils/gameLogic.ts';
@@ -13,6 +14,9 @@ type PlayMode = 'PVP' | 'PVE';
 type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
 const App: React.FC = () => {
+  // 0. APP STATE
+  const [showSplash, setShowSplash] = useState(true);
+
   // 1. SETTINGS STATE
   const [gridSize, setGridSize] = useState<number>(3);
   const [logicMode, setLogicMode] = useState<LogicMode>('INFINITE');
@@ -144,8 +148,15 @@ const App: React.FC = () => {
     ? (xIsNext ? (p1Moves.length >= winLength ? p1Moves[0] : null) : (p2Moves.length >= winLength ? p2Moves[0] : null)) 
     : null;
 
+  const handleSplashFinish = () => {
+    setShowSplash(false);
+    playSound('CLICK');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-500 font-sans text-slate-900 dark:text-slate-200 relative">
+      {showSplash && <SplashStart onStart={handleSplashFinish} />}
+      
       <SplashCursor />
       
       <GameResultModal 
@@ -269,19 +280,6 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Simple Sidebar About Button */}
-          <div className="pt-2">
-             <button 
-                onClick={() => { playSound('CLICK'); setIsAboutOpen(true); }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 group hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition-all"
-             >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span className="text-xs font-black uppercase tracking-widest">About XO War</span>
-             </button>
-          </div>
-
           <div className="mt-auto pt-6 border-t border-gray-200 dark:border-slate-700">
              <button onClick={() => { playSound('CLICK'); setIsDarkMode(!isDarkMode); }} className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-gray-100 dark:bg-slate-950 border border-gray-200 dark:border-slate-800">
                 <span className="text-xs font-black uppercase tracking-widest">Dark Mode</span>
@@ -337,7 +335,7 @@ const App: React.FC = () => {
           activePlayer={currentPlayer}
         />
 
-        {/* Status Box (Now moved below the Board) */}
+        {/* Status Box */}
         <div className="mt-10 bg-white/60 dark:bg-slate-900/40 backdrop-blur-xl px-10 py-3.5 rounded-full shadow-lg border border-white/40 dark:border-slate-800/50 text-[11px] font-black text-center min-w-[260px] tracking-wide flex items-center justify-center gap-6">
           {getStatusMessage()}
           
