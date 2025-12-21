@@ -93,16 +93,16 @@ export const THEMES: Record<string, GameTheme> = {
     id: 'video',
     label: 'Filmmakers',
     p1: {
-      name: 'Camera',
-      iconUrl: `${BASE_URL}/video-camera.png`,
+      name: 'Cinema',
+      iconUrl: `${BASE_URL}/cinema-camera.png`,
       colorClass: 'text-indigo-400',
       borderColorClass: 'border-indigo-500',
       shadowColorClass: 'shadow-indigo-500/30',
       rawColor: 'indigo-500'
     },
     p2: {
-      name: 'Clapper',
-      iconUrl: `${BASE_URL}/clapperboard.png`,
+      name: 'Action',
+      iconUrl: `${BASE_URL}/movie-clapper.png`,
       colorClass: 'text-violet-400',
       borderColorClass: 'border-violet-500',
       shadowColorClass: 'shadow-violet-500/30',
@@ -113,8 +113,8 @@ export const THEMES: Record<string, GameTheme> = {
     id: '3d',
     label: 'Shapes',
     p1: {
-      name: 'Gem',
-      iconUrl: `${BASE_URL}/gem-stone.png`,
+      name: 'Diamond',
+      iconUrl: `${BASE_URL}/diamond.png`,
       colorClass: 'text-blue-300',
       borderColorClass: 'border-blue-400',
       shadowColorClass: 'shadow-blue-400/30',
@@ -122,7 +122,7 @@ export const THEMES: Record<string, GameTheme> = {
     },
     p2: {
       name: 'Fire',
-      iconUrl: `${BASE_URL}/fire-element.png`,
+      iconUrl: `${BASE_URL}/fire.png`,
       colorClass: 'text-orange-500',
       borderColorClass: 'border-orange-500',
       shadowColorClass: 'shadow-orange-500/30',
@@ -132,9 +132,9 @@ export const THEMES: Record<string, GameTheme> = {
 };
 
 export const SOUNDS = {
-  // Sci-Fi / Tactical themed sounds
-  MOVE: 'https://assets.mixkit.co/sfx/preview/mixkit-sci-fi-click-900.mp3',
-  WIN: 'https://assets.mixkit.co/sfx/preview/mixkit-game-level-completed-2059.mp3',
-  DRAW: 'https://assets.mixkit.co/sfx/preview/mixkit-retro-game-notification-212.mp3',
-  CLICK: 'https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3',
+  // Enhanced Crisp Sound Effects
+  MOVE: 'https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3', // Sharp click
+  WIN: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3', // Magical win
+  DRAW: 'https://assets.mixkit.co/sfx/preview/mixkit-negative-answer-lose-2032.mp3', // Soft fail
+  CLICK: 'https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3', // UI Interaction
 };
