@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
-import type { SquareValue, GameTheme } from '../constants.ts';
+import type { SquareValue, GameTheme, PlayerId } from '../constants.ts';
 
 interface SquareProps {
   value: SquareValue;
@@ -10,9 +9,10 @@ interface SquareProps {
   theme: GameTheme;
   gridSize: number;
   isExpiring?: boolean;
+  activePlayer: PlayerId;
 }
 
-export const Square: React.FC<SquareProps> = ({ value, onClick, isWinningSquare, disabled, theme, gridSize, isExpiring }) => {
+export const Square: React.FC<SquareProps> = ({ value, onClick, isWinningSquare, disabled, theme, gridSize, isExpiring, activePlayer }) => {
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
@@ -42,18 +42,25 @@ export const Square: React.FC<SquareProps> = ({ value, onClick, isWinningSquare,
     );
   };
 
+  // Dynamically derive border classes from the active player's theme profile
+  const activeProfile = activePlayer === 'P1' ? theme.p1 : theme.p2;
+  const colorToken = activeProfile.rawColor;
+  
+  // Construct dynamic tailwind classes for the square border
+  const activeBorderClass = `border-${colorToken.replace('-500', '-400')}/30 dark:border-${colorToken}/20 hover:border-${colorToken}/60 dark:hover:border-${colorToken}/50`;
+
   return (
     <button
       className={`
         w-full aspect-square
         flex items-center justify-center
-        border-2 rounded-xl transition-all duration-300
+        border-2 rounded-xl transition-all duration-500
         ${
           isWinningSquare
             ? 'bg-emerald-100 dark:bg-emerald-900/60 border-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.5)] scale-105 z-10'
             : isExpiring 
               ? 'bg-amber-50/30 dark:bg-amber-900/10 border-amber-200/50 dark:border-amber-700/30'
-              : 'bg-white/80 dark:bg-slate-800/40 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:border-gray-400 dark:hover:border-slate-500'
+              : `bg-white/80 dark:bg-slate-800/40 hover:bg-gray-50/50 dark:hover:bg-slate-800/60 ${activeBorderClass}`
         }
         ${disabled && !isExpiring ? 'cursor-default' : 'cursor-pointer'}
       `}
