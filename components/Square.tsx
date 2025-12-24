@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import type { SquareValue, GameTheme, PlayerId } from '../constants.ts';
 
 interface SquareProps {
@@ -13,31 +13,16 @@ interface SquareProps {
 }
 
 export const Square: React.FC<SquareProps> = ({ value, onClick, isWinningSquare, disabled, theme, gridSize, isExpiring, activePlayer }) => {
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [value, theme]);
   
   const getIcon = () => {
     if (!value) return null;
     
     const playerProfile = value === 'P1' ? theme.p1 : theme.p2;
-    
-    if (imgError) {
-      return (
-        <span className={`text-4xl md:text-5xl font-black ${playerProfile.colorClass} select-none ${isExpiring ? 'opacity-30 animate-pulse' : 'animate-bounce-short'}`}>
-          {playerProfile.name.charAt(0)}
-        </span>
-      );
-    }
+    const IconComponent = playerProfile.Icon;
 
     return (
-      <img
-        src={playerProfile.iconUrl}
-        alt={playerProfile.name}
+      <IconComponent 
         className={`w-[80%] h-[80%] object-contain filter drop-shadow-lg select-none transition-all duration-500 ${isExpiring ? 'opacity-30 scale-90 blur-[1px] grayscale-[0.5]' : 'animate-bounce-short'}`}
-        onError={() => setImgError(true)}
       />
     );
   };

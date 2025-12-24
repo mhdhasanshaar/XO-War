@@ -1,5 +1,5 @@
-
 import React from 'react';
+import { Icons } from '../constants.ts';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -30,7 +30,7 @@ const SOCIAL_LINKS = [
   { 
     name: 'Behance', 
     url: 'https://www.behance.net/mhd_hasan_alshaar', 
-    svg: <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /> // Note: Placeholder simplified path, ideally specific Behance path
+    svg: <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
   },
   { 
     name: 'WhatsApp', 
@@ -53,7 +53,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
         
         <div className="h-28 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 relative flex items-center justify-center">
            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
-           <img src="https://img.icons8.com/3d-fluency/188/trophy.png" className="w-16 h-16 object-contain drop-shadow-2xl animate-bounce-slow" />
+           <Icons.Trophy className="w-16 h-16 object-contain drop-shadow-2xl animate-bounce-slow" />
            <button onClick={onClose} className="absolute top-5 right-5 p-2 bg-black/10 hover:bg-black/20 rounded-full transition-colors">
              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
            </button>
@@ -61,14 +61,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
 
         <div className="p-8">
           <div className="text-center mb-6">
-            <h2 className="text-xl font-black italic tracking-tighter text-slate-900 dark:text-white">TACTICAL XO</h2>
-            <p className="text-[10px] font-black uppercase text-indigo-500 tracking-[0.3em]">War Protocol</p>
+            <h2 className="text-xl font-black italic tracking-tighter text-slate-900 dark:text-white">XO WAR PROTOCOL</h2>
+            <p className="text-[10px] font-black uppercase text-indigo-500 tracking-[0.3em]">Combat Simulator</p>
           </div>
           
           <div className="space-y-5 mb-8">
             <div className="flex gap-4 items-center">
                <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 border border-amber-500/20">
-                  <img src="https://img.icons8.com/3d-fluency/94/infinity.png" className="w-6 h-6 object-contain" />
+                  <Icons.Infinity className="w-6 h-6 object-contain" />
                </div>
                <div>
                   <h3 className="font-black text-[10px] uppercase text-amber-600">Infinite Logic</h3>
@@ -78,7 +78,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
 
             <div className="flex gap-4 items-center">
                <div className="w-10 h-10 rounded-2xl bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                  <img src="https://img.icons8.com/3d-fluency/94/bot.png" className="w-6 h-6 object-contain" />
+                  <Icons.Bot className="w-6 h-6 object-contain" />
                </div>
                <div>
                   <h3 className="font-black text-[10px] uppercase text-blue-600">Smart Combat</h3>

@@ -1,5 +1,5 @@
-
 import React, { useEffect, useRef } from 'react';
+import { Icons } from '../constants.ts';
 import type { ThemeProfile, WinResult } from '../constants.ts';
 
 interface GameResultModalProps {
@@ -106,17 +106,16 @@ const GameResultModal: React.FC<GameResultModalProps> = ({
           {winResult && winnerProfile ? (
             <div className="relative">
                <div className={`absolute inset-0 blur-xl opacity-50 ${winnerProfile.colorClass.replace('text-', 'bg-')}`}></div>
-               <img src={winnerProfile.iconUrl} alt="Winner" className="w-24 h-24 object-contain relative z-10 animate-bounce" />
-               <img 
-                 src="https://img.icons8.com/3d-fluency/94/trophy.png" 
-                 alt="Trophy" 
-                 className="w-12 h-12 absolute -bottom-2 -right-2 z-20"
-               />
+               <winnerProfile.Icon className="w-24 h-24 relative z-10 animate-bounce" />
+               <Icons.Trophy className="w-12 h-12 absolute -bottom-2 -right-2 z-20" />
             </div>
           ) : (
             <div className="relative">
               <div className="absolute inset-0 bg-slate-400 blur-xl opacity-30"></div>
-              <img src="https://img.icons8.com/3d-fluency/188/handshake.png" alt="Draw" className="w-24 h-24 object-contain relative z-10" />
+              <div className="w-24 h-24 flex items-center justify-center">
+                 <Icons.X className="w-12 h-12 absolute left-0 opacity-50 rotate-[-15deg]" />
+                 <Icons.O className="w-12 h-12 absolute right-0 opacity-50 rotate-[15deg]" />
+              </div>
             </div>
           )}
         </div>

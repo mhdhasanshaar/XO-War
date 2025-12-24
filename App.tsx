@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Board } from './components/Board.tsx';
 import SplashCursor from './components/SplashCursor.tsx';
@@ -14,13 +13,13 @@ type PlayMode = 'PVP' | 'PVE';
 type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
 const App: React.FC = () => {
-  // 0. APP STATE
+  // --- حالة التطبيق الأساسية ---
   const [showSplash, setShowSplash] = useState(true);
 
-  // 1. SETTINGS STATE
+  // --- إعدادات اللعبة ---
   const [gridSize, setGridSize] = useState<number>(3);
   const [logicMode, setLogicMode] = useState<LogicMode>('INFINITE');
-  const [playMode, setPlayMode] = useState<PlayMode>('PVE');
+  const [playMode, setPlayMode] = useState<PlayMode>('PVP');
   const [difficulty, setDifficulty] = useState<Difficulty>('MEDIUM');
   
   const [currentThemeKey, setCurrentThemeKey] = useState<string>('CLASSIC');
@@ -31,16 +30,17 @@ const App: React.FC = () => {
   
   const currentTheme = THEMES[currentThemeKey];
 
-  // 2. GAME PLAY STATE
+  // --- حالة اللعب النشطة ---
   const [squares, setSquares] = useState<SquareValue[]>(Array(3 * 3).fill(null));
   const [xIsNext, setXIsNext] = useState<boolean>(true);
-  const [p1Moves, setP1Moves] = useState<number[]>([]);
-  const [p2Moves, setP2Moves] = useState<number[]>([]);
+  const [p1Moves, setP1Moves] = useState<number[]>([]); // تتبع ترتيب حركات اللاعب الأول للنمط اللانهائي
+  const [p2Moves, setP2Moves] = useState<number[]>([]); // تتبع ترتيب حركات اللاعب الثاني للنمط اللانهائي
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
+  // عدد المربعات المطلوبة للفوز (في الشبكات الكبيرة تكون أقل من الحجم الكلي)
   const winLength = gridSize === 6 ? 5 : gridSize;
 
-  // 3. THEME & SOUND HELPERS
+  // --- التحكم بالصوت والسمات ---
   useEffect(() => {
     const html = document.documentElement;
     if (isDarkMode) html.classList.add('dark');
@@ -56,6 +56,7 @@ const App: React.FC = () => {
     } catch (e) {}
   }, [isMuted]);
 
+  // إعادة ضبط اللعبة بالكامل
   const resetGame = useCallback(() => {
     setSquares(Array(gridSize * gridSize).fill(null));
     setXIsNext(true);
@@ -69,6 +70,7 @@ const App: React.FC = () => {
     resetGame();
   }, [gridSize, logicMode, playMode, resetGame]);
 
+  // المتغيرات المشتقة للواجهة
   const currentPlayer: PlayerId = xIsNext ? 'P1' : 'P2';
   const currentPlayerProfile = xIsNext ? currentTheme.p1 : currentTheme.p2;
   
@@ -78,6 +80,7 @@ const App: React.FC = () => {
 
   const prevGameState = useRef({ hasWon: false, isDraw: false });
 
+  // مراقبة نتائج اللعبة لتشغيل الأصوات وإظهار النتائج
   useEffect(() => {
     const hasWon = winResult !== null;
     if (hasWon && !prevGameState.current.hasWon) {
@@ -90,20 +93,22 @@ const App: React.FC = () => {
     prevGameState.current = { hasWon, isDraw };
   }, [winResult, isDraw, playSound]);
 
+  // معالجة حركة اللاعب
   const handleMove = useCallback((i: number, isComputer: boolean = false) => {
     if (squares[i] || winResult || isStateSyncing) return;
-    if (playMode === 'PVE' && !xIsNext && !isComputer) return;
+    if (playMode === 'PVE' && !xIsNext && !isComputer) return; // منع اللاعب من اللعب في دور الكمبيوتر
 
     playSound('MOVE');
     const nextSquares = squares.slice();
     
+    // منطق الـ Infinite Logic: حذف أقدم حركة عند تجاوز الحد المسموح
     if (logicMode === 'INFINITE') {
       const currentQueue = xIsNext ? p1Moves : p2Moves;
       const setQueue = xIsNext ? setP1Moves : setP2Moves;
 
       if (currentQueue.length >= winLength) {
         const oldestIndex = currentQueue[0];
-        nextSquares[oldestIndex] = null;
+        nextSquares[oldestIndex] = null; // إزالة الحركة القديمة من المربعات
         const newQueue = [...currentQueue.slice(1), i];
         setQueue(newQueue);
       } else {
@@ -116,6 +121,7 @@ const App: React.FC = () => {
     setXIsNext(!xIsNext);
   }, [squares, winResult, currentPlayer, xIsNext, playSound, isStateSyncing, logicMode, gridSize, p1Moves, p2Moves, winLength, playMode]);
 
+  // تفعيل ذكاء الكمبيوتر عند الحاجة
   useEffect(() => {
     if (playMode === 'PVE' && !xIsNext && !winResult && !isDraw) {
       const timer = setTimeout(() => {
@@ -128,6 +134,7 @@ const App: React.FC = () => {
     }
   }, [playMode, xIsNext, winResult, isDraw, squares, gridSize, difficulty, handleMove]);
 
+  // رسالة الحالة الحالية
   const getStatusMessage = () => {
     if (winResult) {
       const winnerProfile = winResult.winner === 'P1' ? currentTheme.p1 : currentTheme.p2;
@@ -144,6 +151,7 @@ const App: React.FC = () => {
     );
   };
 
+  // تحديد أي مربع سيختفي قريباً (للتأثير البصري)
   const expiringIndex = logicMode === 'INFINITE' 
     ? (xIsNext ? (p1Moves.length >= winLength ? p1Moves[0] : null) : (p2Moves.length >= winLength ? p2Moves[0] : null)) 
     : null;
@@ -170,7 +178,7 @@ const App: React.FC = () => {
 
       <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
 
-      {/* FIXED GLASS HEADER */}
+      {/* الهيدر العلوي */}
       <header className="fixed top-0 inset-x-0 h-20 z-40 bg-white/70 dark:bg-slate-950/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-slate-800/50 flex items-center px-6 md:px-12 justify-between">
         <button onClick={() => { playSound('CLICK'); setIsSettingsOpen(true); }} className="p-3 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 active:scale-90 transition-transform">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -195,7 +203,7 @@ const App: React.FC = () => {
 
       {isSettingsOpen && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" onClick={() => setIsSettingsOpen(false)} />}
 
-      {/* Settings Sidebar */}
+      {/* القائمة الجانبية للإعدادات */}
       <aside className={`fixed top-0 left-0 h-full w-80 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 z-[60] transform transition-transform duration-300 ${isSettingsOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="p-6 flex flex-col gap-6 h-full overflow-y-auto">
           <div className="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-slate-700">
@@ -268,15 +276,23 @@ const App: React.FC = () => {
           <div className="space-y-3">
             <label className="text-[10px] uppercase text-slate-500 font-black tracking-widest">Themes</label>
             <div className="grid grid-cols-1 gap-2">
-              {Object.keys(THEMES).map((key) => (
-                <button key={key} onClick={() => { playSound('CLICK'); setCurrentThemeKey(key); }} className={`flex items-center gap-3 px-3 py-2 rounded-xl border transition-all ${currentThemeKey === key ? 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 shadow-md' : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-slate-800/50'}`}>
-                  <div className="flex -space-x-2">
-                    <img src={THEMES[key].p1.iconUrl} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-700 object-contain" />
-                    <img src={THEMES[key].p2.iconUrl} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-700 object-contain" />
-                  </div>
-                  <span className={`text-[11px] font-bold ${currentThemeKey === key ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{THEMES[key].label}</span>
-                </button>
-              ))}
+              {Object.keys(THEMES).map((key) => {
+                const themeP1Icon = THEMES[key].p1.Icon;
+                const themeP2Icon = THEMES[key].p2.Icon;
+                return (
+                  <button key={key} onClick={() => { playSound('CLICK'); setCurrentThemeKey(key); }} className={`flex items-center gap-3 px-3 py-2 rounded-xl border transition-all ${currentThemeKey === key ? 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 shadow-md' : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-slate-800/50'}`}>
+                    <div className="flex -space-x-2">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+                        {React.createElement(themeP1Icon, { className: 'w-full h-full' })}
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+                        {React.createElement(themeP2Icon, { className: 'w-full h-full' })}
+                      </div>
+                    </div>
+                    <span className={`text-[11px] font-bold ${currentThemeKey === key ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{THEMES[key].label}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
@@ -291,12 +307,12 @@ const App: React.FC = () => {
         </div>
       </aside>
 
-      {/* Main Game Content */}
+      {/* منطقة اللعبة الرئيسية */}
       <main className="min-h-screen flex flex-col items-center justify-center p-4 pt-28 pb-20">
         <div className="flex justify-center items-center gap-10 w-full mb-8">
             <div className={`flex flex-col items-center transition-all duration-500 ${xIsNext ? 'scale-110' : 'opacity-20 grayscale'}`}>
               <div className={`w-20 h-20 rounded-[2rem] border-2 ${currentTheme.p1.borderColorClass} mb-2 bg-white dark:bg-slate-800 flex items-center justify-center shadow-2xl overflow-hidden transform ${xIsNext ? 'rotate-6' : ''}`}>
-                  <img src={currentTheme.p1.iconUrl} className="w-12 h-12 object-contain" />
+                  {React.createElement(currentTheme.p1.Icon, { className: 'w-12 h-12' })}
               </div>
               <span className={`text-[10px] uppercase font-black tracking-widest ${currentTheme.p1.colorClass}`}>{currentTheme.p1.name}</span>
               {logicMode === 'INFINITE' && (
@@ -312,7 +328,7 @@ const App: React.FC = () => {
 
             <div className={`flex flex-col items-center transition-all duration-500 ${!xIsNext ? 'scale-110' : 'opacity-20 grayscale'}`}>
               <div className={`w-20 h-20 rounded-[2rem] border-2 ${currentTheme.p2.borderColorClass} mb-2 bg-white dark:bg-slate-800 flex items-center justify-center shadow-2xl overflow-hidden transform ${!xIsNext ? '-rotate-6' : ''}`}>
-                  <img src={currentTheme.p2.iconUrl} className="w-12 h-12 object-contain" />
+                  {React.createElement(currentTheme.p2.Icon, { className: 'w-12 h-12' })}
               </div>
               <span className={`text-[10px] uppercase font-black tracking-widest ${currentTheme.p2.colorClass}`}>{currentTheme.p2.name}</span>
               {logicMode === 'INFINITE' && (
@@ -335,7 +351,7 @@ const App: React.FC = () => {
           activePlayer={currentPlayer}
         />
 
-        {/* Status Box */}
+        {/* صندوق الحالة */}
         <div className="mt-10 bg-white/60 dark:bg-slate-900/40 backdrop-blur-xl px-10 py-3.5 rounded-full shadow-lg border border-white/40 dark:border-slate-800/50 text-[11px] font-black text-center min-w-[260px] tracking-wide flex items-center justify-center gap-6">
           {getStatusMessage()}
           
@@ -349,7 +365,7 @@ const App: React.FC = () => {
         </div>
       </main>
 
-      {/* FOOTER */}
+      {/* تذييل الصفحة */}
       <footer className="absolute bottom-6 inset-x-0 flex flex-col items-center gap-2 opacity-40">
          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Powered by Mhd Hasan Al-Shaar</p>
          <div className="h-1 w-8 bg-indigo-500/50 rounded-full"></div>
